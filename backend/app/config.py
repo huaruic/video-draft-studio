@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     asr_provider: str = "mock"
     llm_provider: str = "rule_based"
     whisper_model: str = "turbo"
+    qwen_asr_model: str = "Qwen/Qwen3-ASR-0.6B"
+    qwen_asr_device: str = "auto"
+    qwen_asr_dtype: str = "auto"
+    qwen_asr_max_new_tokens: int = 512
     qwen_asr_command: str = ""
     llm_base_url: str = "http://localhost:11434/v1"
     llm_api_key: str = "ollama"

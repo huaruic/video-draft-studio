@@ -142,7 +142,8 @@ export function App() {
             <span>ASR</span>
             <select value={asrProvider} onChange={(event) => setAsrProvider(event.target.value)}>
               <option value="mock">Mock</option>
-              <option value="qwen">Qwen3-ASR</option>
+              <option value="qwen">Qwen3-ASR local</option>
+              <option value="qwen_command">Qwen command</option>
               <option value="faster_whisper">faster-whisper</option>
             </select>
           </label>

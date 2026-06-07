@@ -15,7 +15,7 @@ The project keeps media processing local by default:
 - Frontend: Vite, React, TypeScript
 - Backend: FastAPI, SQLite, Python
 - Media: `ffmpeg`
-- ASR providers: mock, Qwen command adapter, faster-whisper CLI adapter
+- ASR providers: mock, Qwen3-ASR local adapter, Qwen command adapter, faster-whisper CLI adapter
 - LLM providers: rule-based local fallback, OpenAI-compatible local model endpoint
 
 ## Requirements
@@ -46,10 +46,33 @@ The default development configuration is safe and local:
 - `ASR_PROVIDER=mock`
 - `LLM_PROVIDER=rule_based`
 
-For Qwen ASR, configure a command template:
+For local Qwen3-ASR, install the optional dependency:
+
+```bash
+pip install -e ".[qwen]"
+```
+
+Then configure:
 
 ```bash
 ASR_PROVIDER=qwen
+QWEN_ASR_MODEL=Qwen/Qwen3-ASR-0.6B
+QWEN_ASR_DEVICE=auto
+QWEN_ASR_DTYPE=auto
+```
+
+The first run downloads the model through Hugging Face.
+
+To pre-download and validate the model explicitly:
+
+```bash
+python scripts/download-qwen-asr-model.py
+```
+
+For an existing custom Qwen ASR script, use the command adapter:
+
+```bash
+ASR_PROVIDER=qwen_command
 QWEN_ASR_COMMAND='python /path/to/qwen_asr.py --audio {audio} --output {output}'
 ```
 

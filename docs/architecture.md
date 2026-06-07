@@ -19,7 +19,8 @@ flowchart LR
 ASR providers return transcript text and optional metadata. Current adapters:
 
 - `mock`: deterministic development transcript
-- `qwen`: external command adapter for Qwen3-ASR-0.6B
+- `qwen`: local Qwen3-ASR adapter using the `qwen-asr` Python package
+- `qwen_command`: external command adapter for custom Qwen3-ASR scripts
 - `faster_whisper`: local Whisper CLI adapter
 
 LLM providers return structured drafts. Current adapters:
