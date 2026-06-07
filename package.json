@@ -1,0 +1,19 @@
+{
+  "name": "video-draft-studio",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "lint": "bash scripts/lint-backend.sh && npm --prefix frontend run lint",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:backend": "bash scripts/test-backend.sh",
+    "test:frontend": "npm --prefix frontend run test -- --run"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
