@@ -1,19 +1,30 @@
 :root {
-  color: #17201a;
-  background: #f4f1e8;
-  font-family: "Avenir Next", "Gill Sans", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  color: #1d1b17;
+  background: #f7f4ec;
+  font-family:
+    "Avenir Next",
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "HarmonyOS Sans SC",
+    "Source Han Sans SC",
+    "Microsoft YaHei",
+    -apple-system,
+    system-ui,
+    sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --ink: #17201a;
-  --muted: #687067;
-  --paper: #f4f1e8;
-  --panel: #fffdf5;
-  --line: #d8d1bf;
-  --accent: #cc3f2f;
-  --accent-dark: #81291f;
-  --olive: #607451;
-  --steel: #2f5f6d;
-  --shadow: 0 24px 60px rgba(42, 35, 24, 0.14);
+  font-feature-settings: "kern" 1, "liga" 0, "halt" 0;
+  --ink: #1d1b17;
+  --muted: #706a5d;
+  --paper: #f7f4ec;
+  --surface: #fffdf7;
+  --surface-low: #f1eadc;
+  --line: #d9d0bd;
+  --accent: #9f3328;
+  --accent-soft: #efe0db;
+  --green: #596d54;
+  --blue: #345f68;
+  --shadow: 0 14px 34px rgba(46, 38, 25, 0.1);
 }
 
 * {
@@ -25,10 +36,10 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background:
-    linear-gradient(90deg, rgba(47, 95, 109, 0.08) 1px, transparent 1px),
-    linear-gradient(rgba(47, 95, 109, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(52, 95, 104, 0.06) 1px, transparent 1px),
+    linear-gradient(rgba(52, 95, 104, 0.05) 1px, transparent 1px),
     var(--paper);
-  background-size: 26px 26px;
+  background-size: 28px 28px;
 }
 
 button,
@@ -44,25 +55,25 @@ a {
 
 .app-shell {
   display: grid;
-  grid-template-columns: minmax(280px, 340px) minmax(260px, 330px) minmax(480px, 1fr);
-  gap: 18px;
+  grid-template-columns: minmax(292px, 340px) minmax(270px, 330px) minmax(520px, 1fr);
+  gap: 14px;
   min-height: 100vh;
-  padding: 18px;
+  padding: 14px;
 }
 
 .left-rail,
 .job-column,
 .workspace {
   border: 1px solid var(--line);
-  background: rgba(255, 253, 245, 0.92);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
   box-shadow: var(--shadow);
 }
 
 .left-rail {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 18px;
+  gap: 16px;
+  padding: 16px;
 }
 
 .brand-lockup,
@@ -89,29 +100,29 @@ a {
 
 .brand-mark {
   display: grid;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   place-items: center;
-  color: var(--panel);
+  color: var(--surface);
   background: var(--ink);
 }
 
 .eyebrow {
-  margin: 0 0 4px;
-  color: var(--accent-dark);
+  margin: 0 0 5px;
+  color: var(--accent);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0;
-  text-transform: uppercase;
 }
 
 h1,
 h2 {
   margin: 0;
   color: var(--ink);
-  font-family: Georgia, "Times New Roman", "Songti SC", serif;
-  font-weight: 700;
-  line-height: 1.05;
+  font-family: Georgia, "Songti SC", "Source Han Serif SC", serif;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.18;
 }
 
 h1 {
@@ -126,14 +137,15 @@ h2 {
   display: grid;
   gap: 10px;
   place-items: center;
-  min-height: 190px;
-  padding: 22px;
+  min-height: 180px;
+  padding: 20px;
   color: var(--ink);
   text-align: center;
-  border: 1px dashed var(--steel);
+  border: 1px dashed var(--blue);
   background:
-    radial-gradient(circle at 20% 10%, rgba(204, 63, 47, 0.15), transparent 38%),
-    linear-gradient(135deg, rgba(96, 116, 81, 0.14), rgba(47, 95, 109, 0.1));
+    linear-gradient(135deg, rgba(159, 51, 40, 0.11), transparent 42%),
+    linear-gradient(315deg, rgba(89, 109, 84, 0.14), transparent 54%),
+    #fbf8ef;
   cursor: pointer;
 }
 
@@ -148,24 +160,26 @@ h2 {
 .glossary-box span {
   color: var(--muted);
   font-size: 13px;
+  line-height: 1.65;
 }
 
 .control-block,
 .field-grid,
 .glossary-box {
   display: grid;
-  gap: 10px;
+  gap: 9px;
 }
 
 .control-title {
   gap: 8px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .segmented {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   border: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .segmented button,
@@ -179,7 +193,7 @@ h2 {
 
 .segmented button.active,
 .tab-row button.active {
-  color: var(--panel);
+  color: var(--surface);
   background: var(--ink);
 }
 
@@ -193,6 +207,7 @@ select,
 textarea {
   width: 100%;
   border: 1px solid var(--line);
+  border-radius: 6px;
   color: var(--ink);
   background: #fffaf0;
 }
@@ -205,6 +220,7 @@ select {
 textarea {
   min-height: 110px;
   padding: 12px;
+  line-height: 1.7;
   resize: vertical;
 }
 
@@ -212,7 +228,7 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 18px;
+  padding: 16px;
   overflow: hidden;
 }
 
@@ -224,6 +240,7 @@ textarea {
   gap: 8px;
   min-height: 38px;
   border: 1px solid var(--line);
+  border-radius: 6px;
   color: var(--ink);
   background: #fffaf0;
   text-decoration: none;
@@ -235,7 +252,7 @@ textarea {
 }
 
 .ghost-button {
-  padding: 0 13px;
+  padding: 0 14px;
 }
 
 .ghost-button:disabled,
@@ -254,8 +271,9 @@ textarea {
   display: grid;
   gap: 9px;
   width: 100%;
-  padding: 14px;
+  padding: 13px;
   border: 1px solid var(--line);
+  border-radius: 8px;
   color: var(--ink);
   text-align: left;
   background: #fffaf0;
@@ -280,12 +298,13 @@ textarea {
 .progress-track {
   height: 7px;
   overflow: hidden;
-  background: #e4dece;
+  border-radius: 999px;
+  background: #e5dece;
 }
 
 .progress-track div {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--steel));
+  background: linear-gradient(90deg, var(--accent), var(--blue));
   transition: width 0.25s ease;
 }
 
@@ -294,13 +313,21 @@ textarea {
   grid-template-rows: auto auto auto auto 1fr;
   gap: 14px;
   min-width: 0;
-  padding: 18px;
+  padding: 16px;
+}
+
+.action-row {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .summary-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 .summary-strip div {
@@ -308,14 +335,20 @@ textarea {
   gap: 4px;
   padding: 12px;
   border-right: 1px solid var(--line);
+  background: #fffaf0;
 }
 
 .summary-strip div:last-child {
   border-right: 0;
 }
 
+.summary-strip strong {
+  font-variant-numeric: tabular-nums;
+}
+
 .tab-row {
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .tab-row button {
@@ -324,6 +357,7 @@ textarea {
   gap: 7px;
   padding: 0 13px;
   border: 1px solid var(--line);
+  border-radius: 6px;
 }
 
 .draft-surface {
@@ -331,30 +365,35 @@ textarea {
   grid-template-rows: auto 1fr;
   min-height: 0;
   border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
   background: #fffaf0;
 }
 
 .summary {
   margin: 0;
   padding: 14px 16px;
-  color: var(--steel);
+  color: var(--blue);
   border-bottom: 1px solid var(--line);
   font-weight: 700;
+  line-height: 1.65;
 }
 
 .draft-surface textarea {
   min-height: 520px;
   height: 100%;
   border: 0;
+  border-radius: 0;
   background: transparent;
   line-height: 1.75;
 }
 
 .notice {
   padding: 11px 13px;
-  color: var(--accent-dark);
-  border: 1px solid rgba(204, 63, 47, 0.35);
-  background: rgba(204, 63, 47, 0.08);
+  color: var(--accent);
+  border: 1px solid rgba(159, 51, 40, 0.32);
+  border-radius: 8px;
+  background: var(--accent-soft);
 }
 
 .empty-state,
@@ -366,6 +405,8 @@ textarea {
   color: var(--muted);
   text-align: center;
   border: 1px dashed var(--line);
+  border-radius: 8px;
+  line-height: 1.7;
 }
 
 .empty-draft {
@@ -377,8 +418,9 @@ textarea {
 .error-copy {
   margin: 0;
   padding: 16px;
-  color: var(--accent-dark);
+  color: var(--accent);
   white-space: pre-wrap;
+  line-height: 1.7;
 }
 
 .spin {
@@ -391,7 +433,7 @@ textarea {
   }
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1140px) {
   .app-shell {
     grid-template-columns: minmax(280px, 360px) 1fr;
   }
@@ -424,5 +466,9 @@ textarea {
   .panel-heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .action-row {
+    justify-content: flex-start;
   }
 }

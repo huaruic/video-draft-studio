@@ -31,6 +31,9 @@ def run_job(
         llm = get_llm_provider(record.llm_provider, settings)
         result = llm.draft(transcript, record.language_mode, glossary, output_style)
         (source_path.parent / "article.md").write_text(result.article, encoding="utf-8")
+        (source_path.parent / "frame-script.md").write_text(
+            result.frame_script, encoding="utf-8"
+        )
 
         store.update(
             job_id,

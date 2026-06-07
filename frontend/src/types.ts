@@ -7,6 +7,7 @@ export interface DraftResult {
   transcript: string;
   cleaned_transcript: string;
   article: string;
+  frame_script: string;
 }
 
 export interface JobRecord {

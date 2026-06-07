@@ -18,14 +18,12 @@ flowchart LR
 
 ASR providers return transcript text and optional metadata. Current adapters:
 
-- `mock`: deterministic development transcript
 - `qwen`: local Qwen3-ASR adapter using the `qwen-asr` Python package
-- `qwen_command`: external command adapter for custom Qwen3-ASR scripts
 - `faster_whisper`: local Whisper CLI adapter
 
 LLM providers return structured drafts. Current adapters:
 
-- `rule_based`: deterministic local fallback
+- `qwen_instruct`: local Qwen3-4B-Instruct-2507 through Hugging Face Transformers
 - `openai_compatible`: local or remote OpenAI-compatible chat API, suitable for Qwen3-Instruct through Ollama or LM Studio
 
 ## MVP Constraints

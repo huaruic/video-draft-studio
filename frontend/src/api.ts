@@ -39,6 +39,9 @@ export async function createJob(input: CreateJobInput): Promise<JobRecord> {
   return response.json();
 }
 
-export function exportUrl(jobId: string, kind: "article.md" | "transcript.txt"): string {
+export function exportUrl(
+  jobId: string,
+  kind: "article.md" | "transcript.txt" | "frame-script.md"
+): string {
   return `${API_BASE}/api/jobs/${jobId}/export/${kind}`;
 }

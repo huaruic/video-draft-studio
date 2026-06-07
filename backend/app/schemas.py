@@ -30,6 +30,7 @@ class DraftResult(BaseModel):
     transcript: str
     cleaned_transcript: str
     article: str
+    frame_script: str
 
 
 class JobRecord(BaseModel):

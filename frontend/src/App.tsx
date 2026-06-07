@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Captions,
   Clipboard,
   Download,
   FileText,
+  Film,
   Languages,
   Loader2,
   Mic2,
@@ -21,6 +23,7 @@ const languageOptions: Array<{ value: LanguageMode; label: string; hint: string 
 
 const tabs = [
   { key: "article", label: "文章稿" },
+  { key: "frame", label: "逐帧稿" },
   { key: "cleaned", label: "整理稿" },
   { key: "transcript", label: "逐字稿" }
 ] as const;
@@ -31,8 +34,8 @@ export function App() {
   const [jobs, setJobs] = useState<JobRecord[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [languageMode, setLanguageMode] = useState<LanguageMode>("zh");
-  const [asrProvider, setAsrProvider] = useState("mock");
-  const [llmProvider, setLlmProvider] = useState("rule_based");
+  const [asrProvider, setAsrProvider] = useState("qwen");
+  const [llmProvider, setLlmProvider] = useState("qwen_instruct");
   const [glossary, setGlossary] = useState("Qwen, ASR, LLM, workflow");
   const [outputStyle, setOutputStyle] = useState("platform_article");
   const [activeTab, setActiveTab] = useState<TabKey>("article");
@@ -94,14 +97,14 @@ export function App() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" lang="zh">
       <section className="left-rail">
         <div className="brand-lockup">
           <div className="brand-mark">
             <Mic2 size={20} />
           </div>
           <div>
-            <p className="eyebrow">Local-first</p>
+            <p className="eyebrow">本地视频成稿</p>
             <h1>Video Draft Studio</h1>
           </div>
         </div>
@@ -113,8 +116,8 @@ export function App() {
             onChange={(event) => handleFiles(event.target.files)}
           />
           {isUploading ? <Loader2 className="spin" size={30} /> : <UploadCloud size={32} />}
-          <strong>{isUploading ? "正在创建任务" : "拖入视频或音频"}</strong>
-          <span>下载到本地后从这里开始，后续步骤自动并行处理。</span>
+          <strong>{isUploading ? "正在创建任务" : "上传视频，产出完整稿件"}</strong>
+          <span>抽音频、ASR、文章润色、逐帧稿会按队列完成。</span>
         </label>
 
         <div className="control-block">
@@ -141,17 +144,15 @@ export function App() {
           <label>
             <span>ASR</span>
             <select value={asrProvider} onChange={(event) => setAsrProvider(event.target.value)}>
-              <option value="mock">Mock</option>
-              <option value="qwen">Qwen3-ASR local</option>
-              <option value="qwen_command">Qwen command</option>
+              <option value="qwen">Qwen3-ASR 本地</option>
               <option value="faster_whisper">faster-whisper</option>
             </select>
           </label>
           <label>
             <span>润色模型</span>
             <select value={llmProvider} onChange={(event) => setLlmProvider(event.target.value)}>
-              <option value="rule_based">Rule based</option>
-              <option value="openai_compatible">Qwen/OpenAI compatible</option>
+              <option value="qwen_instruct">Qwen3-4B-Instruct 本地</option>
+              <option value="openai_compatible">OpenAI-compatible</option>
             </select>
           </label>
           <label>
@@ -183,7 +184,7 @@ export function App() {
 
         <div className="job-list">
           {jobs.length === 0 ? (
-            <div className="empty-state">还没有任务。先上传一个视频，生成逐字稿和文章稿。</div>
+            <div className="empty-state">还没有任务。先上传一个视频，生成逐字稿、文章稿和逐帧稿。</div>
           ) : (
             jobs.map((job) => (
               <button
@@ -210,7 +211,7 @@ export function App() {
       <section className="workspace">
         <div className="workspace-top">
           <div>
-            <p className="eyebrow">Draft</p>
+            <p className="eyebrow">稿件产物</p>
             <h2>{selectedJob?.result?.title ?? selectedJob?.filename ?? "等待素材"}</h2>
           </div>
           <div className="action-row">
@@ -223,7 +224,14 @@ export function App() {
               href={selectedJob?.result ? exportUrl(selectedJob.id, "article.md") : undefined}
             >
               <Download size={16} />
-              导出
+              导出文章
+            </a>
+            <a
+              className={`ghost-button ${!selectedJob?.result ? "disabled" : ""}`}
+              href={selectedJob?.result ? exportUrl(selectedJob.id, "frame-script.md") : undefined}
+            >
+              <Captions size={16} />
+              导出逐帧稿
             </a>
           </div>
         </div>
@@ -253,7 +261,7 @@ export function App() {
               onClick={() => setActiveTab(tab.key)}
               type="button"
             >
-              <FileText size={15} />
+              {tab.key === "frame" ? <Film size={15} /> : <FileText size={15} />}
               {tab.label}
             </button>
           ))}
@@ -282,6 +290,7 @@ export function App() {
 function getActiveText(job: JobRecord | null, activeTab: TabKey): string {
   if (!job?.result) return "";
   if (activeTab === "article") return job.result.article;
+  if (activeTab === "frame") return job.result.frame_script;
   if (activeTab === "cleaned") return job.result.cleaned_transcript;
   return job.result.transcript;
 }

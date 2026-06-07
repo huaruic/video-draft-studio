@@ -105,6 +105,12 @@ def export_job(job_id: str, kind: str, store: JobStore = Depends(get_store)):
             media_type="text/plain; charset=utf-8",
             headers={"Content-Disposition": 'attachment; filename="transcript.txt"'},
         )
+    if kind == "frame-script.md":
+        return PlainTextResponse(
+            record.result.frame_script,
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="frame-script.md"'},
+        )
     job_dir = store.job_dir(job_id)
     file_path = job_dir / kind
     if file_path.exists():
