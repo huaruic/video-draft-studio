@@ -38,32 +38,45 @@ class QwenInstructLocalProvider(LLMProvider):
             self.settings.llm_device,
             self.settings.llm_dtype,
         )
-        prompt = _draft_prompt(transcript, language_mode, glossary, output_style)
-        messages = [
-            {
-                "role": "system",
-                "content": "你是严谨的内容运营编辑。只输出 JSON，不要输出 Markdown 代码块。",
-            },
-            {"role": "user", "content": prompt},
-        ]
-        text = tokenizer.apply_chat_template(
-            messages,
-            tokenize=False,
-            add_generation_prompt=True,
+        field_budget = max(128, min(self.settings.llm_max_new_tokens, 512))
+        title = _generate_text(
+            tokenizer,
+            model,
+            _field_prompt("title", transcript, language_mode, glossary, output_style),
+            80,
         )
-        inputs = tokenizer([text], return_tensors="pt")
-        device = getattr(model, "device", None)
-        if device is not None:
-            inputs = inputs.to(device)
-        outputs = model.generate(
-            **inputs,
-            max_new_tokens=self.settings.llm_max_new_tokens,
-            temperature=0.2,
-            do_sample=False,
+        summary = _generate_text(
+            tokenizer,
+            model,
+            _field_prompt("summary", transcript, language_mode, glossary, output_style),
+            160,
         )
-        generated_ids = outputs[0][len(inputs.input_ids[0]) :]
-        content = tokenizer.decode(generated_ids, skip_special_tokens=True)
-        return _parse_draft_json(content, transcript)
+        cleaned = _generate_text(
+            tokenizer,
+            model,
+            _field_prompt("cleaned_transcript", transcript, language_mode, glossary, output_style),
+            min(field_budget, 256),
+        )
+        article = _generate_text(
+            tokenizer,
+            model,
+            _field_prompt("article", transcript, language_mode, glossary, output_style),
+            field_budget,
+        )
+        frame_script = _generate_text(
+            tokenizer,
+            model,
+            _field_prompt("frame_script", transcript, language_mode, glossary, output_style),
+            min(field_budget, 256),
+        )
+        return DraftResult(
+            title=title,
+            summary=summary,
+            transcript=transcript,
+            cleaned_transcript=cleaned,
+            article=article,
+            frame_script=frame_script,
+        )
 
 
 class OpenAICompatibleProvider(LLMProvider):
@@ -117,14 +130,68 @@ def _draft_prompt(
         "要求：\n"
         "1. 大量中文场景下保留英文术语，不要强行翻译品牌名、产品名、技术词。\n"
         "2. corrected transcript 要忠实，不得凭空补充事实。\n"
-        "3. article 要成稿，有标题、摘要、正文和发布建议。\n"
-        "4. frame_script 是逐帧稿/分镜稿，用时间段或镜头序号组织；没有真实时间戳时用 镜头 01、镜头 02。\n"
+        "3. article 要成稿，有标题、摘要、正文和发布建议，但正文控制在 400 中文字以内。\n"
+        "4. frame_script 是逐帧稿/分镜稿，用镜头序号组织；没有真实时间戳时用 镜头 01、镜头 02，控制在 2-4 个镜头。\n"
         "5. 只输出 JSON，对象字段必须包含 title, summary, cleaned_transcript, article, frame_script。\n"
+        "6. 所有字段都要简洁，cleaned_transcript 不要超过原始逐字稿长度的 1.2 倍。\n"
         f"\n语言策略：{language_mode.value}"
         f"\n输出风格：{output_style}"
         f"\n术语表：{glossary or '无'}"
         f"\n逐字稿：\n{transcript}"
     )
+
+
+def _field_prompt(
+    field: str,
+    transcript: str,
+    language_mode: LanguageMode,
+    glossary: str,
+    output_style: str,
+) -> str:
+    instructions = {
+        "title": "输出一个中文标题，20 字以内。只输出标题本身。",
+        "summary": "输出一段摘要，80 中文字以内。只输出摘要本身。",
+        "cleaned_transcript": "忠实整理逐字稿，去除口头停顿，不扩写事实。只输出整理稿。",
+        "article": "输出可发布文章稿，包含小标题，400 中文字以内。只输出文章稿。",
+        "frame_script": "输出逐帧稿/分镜稿，正好 2 个镜头。每个镜头只包含画面和字幕两行，用 镜头 01： 格式。只输出逐帧稿。",
+    }
+    return (
+        f"{instructions[field]}\n"
+        "大量中文场景下保留英文术语，不要强行翻译 Qwen、ASR、LLM、workflow 等词。\n"
+        f"语言策略：{language_mode.value}\n"
+        f"输出风格：{output_style}\n"
+        f"术语表：{glossary or '无'}\n"
+        f"逐字稿：\n{transcript}"
+    )
+
+
+def _generate_text(tokenizer: Any, model: Any, prompt: str, max_new_tokens: int) -> str:
+    messages = [
+        {"role": "system", "content": "你是严谨的内容运营编辑。按要求输出，不要解释。"},
+        {"role": "user", "content": prompt},
+    ]
+    text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    inputs = tokenizer([text], return_tensors="pt")
+    device = getattr(model, "device", None)
+    if device is not None:
+        inputs = inputs.to(device)
+    outputs = model.generate(
+        **inputs,
+        max_new_tokens=max_new_tokens,
+        do_sample=False,
+        pad_token_id=getattr(tokenizer, "eos_token_id", None),
+    )
+    generated_ids = outputs[0][len(inputs.input_ids[0]) :]
+    content = tokenizer.decode(generated_ids, skip_special_tokens=True).strip()
+    return _strip_code_fence(content)
+
+
+def _strip_code_fence(content: str) -> str:
+    stripped = content.strip()
+    if stripped.startswith("```"):
+        stripped = re.sub(r"^```[a-zA-Z0-9_-]*\s*", "", stripped)
+        stripped = re.sub(r"\s*```$", "", stripped)
+    return stripped.strip()
 
 
 def _parse_draft_json(content: str, transcript: str) -> DraftResult:
@@ -150,7 +217,8 @@ def _extract_json_object(content: str) -> str:
     end = stripped.rfind("}")
     if start != -1 and end != -1 and end > start:
         return stripped[start : end + 1]
-    raise ValueError("LLM output did not contain a JSON object")
+    preview = stripped[:500].replace("\n", "\\n")
+    raise ValueError(f"LLM output did not contain a JSON object. Preview: {preview}")
 
 
 @lru_cache(maxsize=1)

@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     llm_model: str = "Qwen/Qwen3-4B-Instruct-2507"
     llm_device: str = "auto"
     llm_dtype: str = "auto"
-    llm_max_new_tokens: int = 4096
+    llm_max_new_tokens: int = 1536
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

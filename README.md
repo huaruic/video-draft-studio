@@ -50,6 +50,7 @@ ASR_PROVIDER=qwen
 QWEN_ASR_MODEL=Qwen/Qwen3-ASR-0.6B
 LLM_PROVIDER=qwen_instruct
 LLM_MODEL=Qwen/Qwen3-4B-Instruct-2507
+LLM_MAX_NEW_TOKENS=1536
 ```
 
 The first real run downloads the models through Hugging Face. To pre-download weights explicitly without loading them into memory:

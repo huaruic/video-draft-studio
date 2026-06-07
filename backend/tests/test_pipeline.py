@@ -66,6 +66,21 @@ def install_model_fakes(monkeypatch):
         "backend.app.providers.llm._load_text_model",
         lambda *args: (FakeTokenizer(), FakeTextModel()),
     )
+    monkeypatch.setattr("backend.app.providers.llm._generate_text", fake_generate_text)
+
+
+def fake_generate_text(tokenizer, model, prompt: str, max_new_tokens: int) -> str:
+    if "20 字以内" in prompt:
+        return "视频内容整理稿"
+    if "80 中文字以内" in prompt:
+        return "视频讲述了内容运营如何把视频整理成稿件。"
+    if "忠实整理逐字稿" in prompt:
+        return "内容运营需要把视频整理成文章稿，并保留 Qwen 和 ASR 等术语。"
+    if "可发布文章稿" in prompt:
+        return "# 视频内容整理稿\n\n内容运营需要把视频整理成文章稿。"
+    if "逐帧稿/分镜稿" in prompt:
+        return "镜头 01：开场说明视频处理痛点。\n镜头 02：说明 ASR 和润色流程。"
+    raise AssertionError(prompt)
 
 
 def test_create_job_with_qwen_pipeline(tmp_path, monkeypatch):
